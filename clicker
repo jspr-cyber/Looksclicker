@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Looksmaxxer</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 {
+    font-size: 1.2rem;
+    text-align: center;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffd700, #ff6b6b, #ffd700);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+  }
+  .stats {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .stat-box {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 7px;
+    text-align: center;
+  }
+  .stat-box .label { font-size: 0.58rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-box .value { font-size: 1rem; font-weight: 800; color: #ffd700; }
+  .rank-banner {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+  }
+  .rank-banner .sub { font-size: 0.6rem; opacity: 0.65; font-weight: 500; letter-spacing: 0; }
+  .streak-box {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+  }
+  .streak-box .streak-label { opacity: 0.7; }
+  .streak-box .streak-val { font-weight: 800; color: #ff8c42; font-size: 0.9rem; }
+  .streak-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin-top: 4px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .streak-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff8c42, #ffd700);
+    border-radius: 3px;
+    transition: width 0.1s linear;
+  }
+  .face-area {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 270px;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: background 0.5s;
+  }
+  .face-svg {
+    width: 195px;
+    height: 235px;
+    transition: transform 0.08s, filter 0.4s;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,0.5));
+  }
+  .face-svg.hit { transform: scale(0.94) rotate(-2deg); }
+  .hammer {
+    position: absolute;
+    font-size: 3rem;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    opacity: 0;
+    transition: opacity 0.15s;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    z-index: 10;
+  }
+  .hammer.strike { opacity: 1; animation: strike 0.18s; }
+  @keyframes strike {
+    0% { transform: translate(-50%, -80%) rotate(-40deg); }
+    60% { transform: translate(-50%, -50%) rotate(10deg); }
+    100% { transform: translate(-50%, -50%) rotate(-30deg); opacity: 0; }
+  }
+  .float-text {
+    position: absolute;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #ffd700;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards;
+    z-index: 20;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(1.3); }
+  }
+  .tap-hint {
+    position: absolute;
+    bottom: 6px;
+    font-size: 0.65rem;
+    opacity: 0.5;
+    width: 100%;
+    text-align: center;
+  }
+  .upgrades {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .upgrade {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 9px 12px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .upgrade:active { transform: scale(0.98); }
+  .upgrade.affordable {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.12);
+    box-shadow: 0 0 12px rgba(255,215,0,0.2);
+  }
+  .upgrade.locked { opacity: 0.4; }
+  .upgrade .icon { font-size: 1.7rem; }
+  .upgrade .info { flex: 1; }
+  .upgrade .name { font-weight: 700; font-size: 0.85rem; }
+  .upgrade .desc { font-size: 0.66rem; opacity: 0.7; }
+  .upgrade .level { font-size: 0.65rem; color: #4ade80; font-weight: 700; margin-top: 1px; }
+  .upgrade .cost {
+    font-weight: 800;
+    color: #ffd700;
+    font-size: 0.82rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .upgrade .cost.maxed { color: #4ade80; }
+  .reset-btn {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: linear-gradient(90deg, #ffd700, #ff8c00);
+    color: #1a1a2e;
+    font-weight: 800;
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    transition: transform 0.4s cubic-bezier(.2,1.4,.5,1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<h1>🔨 LOOKSMAXXER</h1>
+
+<div class="stats">
+  <div class="stat-box">
+    <div class="label">Glow-Up Punkte</div>
+    <div class="value" id="points">0</div>
+  </div>
+  <div class="stat-box">
+    <div class="label">Attraktivität</div>
+    <div class="value" id="attract">0</div>
+  </div>
+  <div class="stat-box">
+    <div class="label">Pro Sekunde</div>
+    <div class="value" id="pps">0</div>
+  </div>
+</div>
+
+<div class="rank-banner" id="rankBanner">
+  <div id="rankName">SUB 3</div>
+  <div class="sub" id="rankSub">Nächste Stufe: SUB 5</div>
+</div>
+
+<div class="streak-box">
+  <div style="flex:1">
+    <div class="streak-label">🔥 Klick-Streak <span class="streak-val" id="streakVal">x1.0</span></div>
+    <div class="streak-bar"><div class="streak-fill" id="streakFill"></div></div>
+  </div>
+</div>
+
+<div class="face-area" id="faceArea">
+  <svg class="face-svg" id="faceSvg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="skinGrad" cx="45%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#f2c5a2"/>
+        <stop offset="55%" stop-color="#dba178"/>
+        <stop offset="100%" stop-color="#b07653"/>
+      </radialGradient>
+      <linearGradient id="shadowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="rgba(0,0,0,0.32)"/>
+        <stop offset="35%" stop-color="rgba(0,0,0,0)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.22)"/>
+      </linearGradient>
+      <radialGradient id="irisGrad" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#6b8e5a"/>
+        <stop offset="60%" stop-color="#3d5a2e"/>
+        <stop offset="100%" stop-color="#1f2e17"/>
+      </radialGradient>
+      <linearGradient id="lipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#c96b6b"/>
+        <stop offset="100%" stop-color="#a84a4a"/>
+      </linearGradient>
+      <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3a2418"/>
+        <stop offset="100%" stop-color="#140b06"/>
+      </linearGradient>
+      <linearGradient id="hairChad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2a2a2a"/>
+        <stop offset="100%" stop-color="#050505"/>
+      </linearGradient>
+      <radialGradient id="chinGrad" cx="50%" cy="100%" r="60%">
+        <stop offset="0%" stop-color="rgba(0,0,0,0.3)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      </radialGradient>
+      <radialGradient id="glowGrad" cx="50%" cy="45%" r="55%">
+        <stop offset="0%" stop-color="rgba(255,235,180,0.55)"/>
+        <stop offset="60%" stop-color="rgba(255,200,80,0.18)"/>
+        <stop offset="100%" stop-color="rgba(255,200,80,0)"/>
+      </radialGradient>
+    </defs>
+
+    <ellipse id="glow" cx="100" cy="105" rx="92" ry="105" fill="url(#glowGrad)" opacity="0"/>
+
+    <rect x="80" y="178" width="40" height="60" rx="13" fill="#c98a63"/>
+    <rect x="80" y="178" width="40" height="60" rx="13" fill="url(#shadowGrad)" opacity="0.6"/>
+
+    <ellipse id="earL" cx="41" cy="110" rx="9" ry="18" fill="#d99a72"/>
+    <ellipse id="earR" cx="159" cy="110" rx="9" ry="18" fill="#c98a63"/>
+
+    <path id="faceShape" d="M42,60 C42,22 70,8 100,8 C130,8 158,22 158,60
+             C160,100 156,140 144,165 C134,186 116,198 100,198
+             C84,198 66,186 56,165 C44,140 40,100 42,60 Z"
+          fill="url(#skinGrad)" stroke="rgba(0,0,0,0.15)" stroke-width="1.5"/>
+
+    <path id="faceShadow" d="M42,60 C42,22 70,8 100,8 C130,8 158,22 158,60
+             C160,100 156,140 144,165 C134,186 116,198 100,198
+             C84,198 66,186 56,165 C44,140 40,100 42,60 Z"
+          fill="url(#shadowGrad)"/>
+
+    <g id="eyeBags" opacity="0.55">
+      <path d="M60,104 Q74,112 88,104" stroke="rgba(60,30,30,0.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M112,104 Q126,112 140,104" stroke="rgba(60,30,30,0.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <ellipse id="foreheadHighlight" cx="100" cy="44" rx="34" ry="17" fill="rgba(255,255,255,0.18)"/>
+    <path id="chinShadow" d="M70,175 Q100,205 130,175 Q100,190 70,175 Z" fill="url(#chinGrad)"/>
+
+    <g id="stubble" opacity="0.45">
+      <circle cx="70" cy="150" r="1" fill="#3a2418"/>
+      <circle cx="80" cy="160" r="1" fill="#3a2418"/>
+      <circle cx="90" cy="168" r="1" fill="#3a2418"/>
+      <circle cx="100" cy="172" r="1" fill="#3a2418"/>
+      <circle cx="110" cy="168" r="1" fill="#3a2418"/>
+      <circle cx="120" cy="160" r="1" fill="#3a2418"/>
+      <circle cx="130" cy="150" r="1" fill="#3a2418"/>
+      <circle cx="75" cy="140" r="1" fill="#3a2418"/>
+      <circle cx="125" cy="140" r="1" fill="#3a2418"/>
+    </g>
+
+    <!-- Haare Varianten -->
+    <path id="hairSub3" d="M40,60 C36,18 68,0 100,2 C132,0 164,18 160,60
+             C158,44 148,26 128,24 C118,36 110,20 100,30 C88,18 78,34 70,26
+             C50,32 42,46 40,60 Z" fill="url(#hairGrad)" opacity="1"/>
+    <path id="hairSub3b" d="M42,52 C34,40 30,22 44,10 C42,26 46,38 54,44 Z" fill="url(#hairGrad)" opacity="1"/>
+    <path id="hairSub3c" d="M158,52 C166,40 170,22 156,10 C158,26 154,38 146,44 Z" fill="url(#hairGrad)" opacity="1"/>
+
+    <path id="hairMid" d="M38,64 C36,20 68,2 100,4 C132,2 164,20 162,64
+             C160,46 152,32 138,28 C140,40 132,48 128,38
+             C124,50 116,44 112,34 C108,48 100,42 98,32
+             C92,48 84,42 80,32 C74,46 66,40 62,30
+             C50,36 42,48 38,64 Z" fill="url(#hairGrad)" opacity="0"/>
+
+    <path id="hairBob" d="M36,70 C34,18 66,0 100,2 C134,0 166,18 164,70
+             C164,52 158,36 146,30 C140,44 136,54 134,40
+             C128,54 122,50 120,36 C114,50 108,48 106,34
+             C100,48 94,46 92,34 C86,48 80,46 78,34
+             C74,48 68,44 66,32 C56,40 42,50 36,70 Z"
+          fill="url(#hairGrad)" opacity="0"/>
+    <path id="hairBobSide" d="M36,70 C30,92 32,120 40,136 C46,118 44,96 46,78 Z" fill="url(#hairGrad)" opacity="0"/>
+    <path id="hairBobSide2" d="M164,70 C170,92 168,120 160,136 C154,118 156,96 154,78 Z" fill="url(#hairGrad)" opacity="0"/>
+
+    <path id="hairHtn" d="M34,66 C30,16 64,-4 100,0 C136,-4 170,16 166,66
+             C166,44 156,26 138,20 C128,34 118,26 110,18
+             C104,34 94,30 90,20 C82,36 72,30 68,22
+             C56,32 40,46 34,66 Z" fill="url(#hairGrad)" opacity="0"/>
+    <path id="hairHtnSweep" d="M60,18 C84,4 118,4 142,18 C120,14 84,14 60,18 Z" fill="rgba(255,255,255,0.12)" opacity="0"/>
+
+    <path id="hairChad" d="M30,74 C24,14 62,-8 100,-4 C138,-8 176,14 170,74
+             C172,48 162,24 140,14 C130,32 122,22 116,12
+             C108,34 98,28 96,14 C88,34 78,28 74,16
+             C64,28 50,42 30,74 Z" fill="url(#hairChad)" opacity="0"/>
+    <path id="hairChadSideL" d="M30,74 C22,100 24,132 34,152 C42,128 38,100 40,80 Z" fill="url(#hairChad)" opacity="0"/>
+    <path id="hairChadSideR" d="M170,74 C178,100 176,132 166,152 C158,128 162,100 160,80 Z" fill="url(#hairChad)" opacity="0"/>
+
+    <path id="hairAdam" d="M24,78 C14,10 60,-12 100,-6 C140,-12 186,10 176,78
+             C180,50 170,22 148,10 C138,32 128,20 122,8
+             C114,34 102,26 98,10 C90,34 78,26 74,12
+             C64,28 48,44 24,78 Z" fill="#080808" opacity="0"/>
+    <path id="hairAdamL" d="M24,78 C10,120 12,168 26,205 C36,178 28,140 34,105 C36,92 32,84 24,78 Z" fill="#080808" opacity="0"/>
+    <path id="hairAdamR" d="M176,78 C190,120 188,168 174,205 C164,178 172,140 166,105 C164,92 168,84 176,78 Z" fill="#080808" opacity="0"/>
+    <path id="hairAdamBack" d="M28,70 C20,120 30,180 44,214 L156,214 C170,180 180,120 172,70 Z" fill="#050505" opacity="0"/>
+
+    <path id="browLeft" d="M58,72 Q72,64 88,70" stroke="#3a2418" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path id="browRight" d="M112,70 Q128,64 142,72" stroke="#3a2418" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+    <g id="eyeLeft">
+      <ellipse cx="74" cy="95" rx="14" ry="10" fill="#fff"/>
+      <circle cx="74" cy="95" r="7" fill="url(#irisGrad)"/>
+      <circle cx="74" cy="95" r="3.2" fill="#0a0505"/>
+      <circle cx="71" cy="92" r="1.8" fill="rgba(255,255,255,0.9)"/>
+      <path id="lidL" d="M60,90 Q74,82 88,90" stroke="#3a2418" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M61,99 Q74,105 87,99" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" fill="none"/>
+    </g>
+
+    <g id="eyeRight">
+      <ellipse cx="126" cy="95" rx="14" ry="10" fill="#fff"/>
+      <circle cx="126" cy="95" r="7" fill="url(#irisGrad)"/>
+      <circle cx="126" cy="95" r="3.2" fill="#0a0505"/>
+      <circle cx="123" cy="92" r="1.8" fill="rgba(255,255,255,0.9)"/>
+      <path id="lidR" d="M112,90 Q126,82 140,90" stroke="#3a2418" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M113,99 Q126,105 139,99" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" fill="none"/>
+    </g>
+
+    <path id="noseShadow" d="M100,98 L96,128 Q100,134 104,128 Z" fill="rgba(0,0,0,0.18)"/>
+    <path id="noseBase" d="M92,128 Q100,136 108,128" stroke="rgba(0,0,0,0.3)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="95" cy="128" r="2" fill="rgba(0,0,0,0.35)"/>
+    <circle cx="105" cy="128" r="2" fill="rgba(0,0,0,0.35)"/>
+    <path d="M98,100 L98,124" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+
+    <g id="mouth">
+      <path id="upperLip" d="M80,155 Q90,148 100,150 Q110,148 120,155 Q110,152 100,152 Q90,152 80,155 Z" fill="url(#lipGrad)"/>
+      <path id="lowerLip" d="M82,156 Q100,166 118,156 Q100,160 82,156 Z" fill="url(#lipGrad)"/>
+      <path id="mouthLine" d="M80,155 Q100,158 120,155" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <path id="jawDef" d="M85,188 Q100,196 115,188" stroke="rgba(0,0,0,0.15)" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div class="hammer" id="hammer">🔨</div>
+  <div class="tap-hint">Tippe auf das Gesicht!</div>
+</div>
+
+<div class="upgrades" id="upgrades"></div>
+<button class="reset-btn" id="resetBtn">🔄 Spiel zurücksetzen</button>
+<div class="toast" id="toast"></div>
+
+<script>
+// === RÄNGE ===
+const RANKS = [
+  { name:'SUB 3',     threshold: 0,   color:'#8b5a5a' },
+  { name:'SUB 5',     threshold: 15,  color:'#a06a5a' },
+  { name:'LTN',       threshold: 40,  color:'#b08a5a' },
+  { name:'MTN',       threshold: 80,  color:'#9aa06a' },
+  { name:'HTN',       threshold: 150, color:'#6aa07a' },
+  { name:'CHAD',      threshold: 260, color:'#6a9ac0' },
+  { name:'TRUE ADAM', threshold: 450, color:'#ffd700' }
+];
+
+// === UPGRADE DEFINITIONEN (stackbar, steigende Kosten) ===
+const UPGRADE_DEFS = [
+  { key:'hammer',   icon:'🔨', name:'Schwerer Hammer',      desc:'+2 Schaden pro Schlag',      baseCost:15,    costMult:1.55, max:50,  type:'click',  value:2 },
+  { key:'mirror',   icon:'🪞', name:'Selbstbewusstsein',    desc:'+0.5 Punkte/Sek',            baseCost:25,    costMult:1.5,  max:50,  type:'pps',    value:0.5 },
+  { key:'skincare', icon:'🧴', name:'Skincare Routine',     desc:'+2 Punkte/Sek',              baseCost:120,   costMult:1.55, max:40,  type:'pps',    value:2 },
+  { key:'gym',      icon:'💪', name:'Gym Membership',       desc:'+8 Punkte/Sek',              baseCost:600,   costMult:1.6,  max:30,  type:'pps',    value:8 },
+  { key:'jawline',  icon:'😎', name:'Mewing / Jawline',     desc:'x1.15 auf alle Punkte',      baseCost:1000,  costMult:2.2,  max:15,  type:'mult',   value:0.15 },
+  { key:'surgery',  icon:'💉', name:'Plastische Chirurgie', desc:'+25 Schaden pro Schlag',     baseCost:5000,  costMult:1.8,  max:20,  type:'click',  value:25 }
+];
+
+// === STATE ===
+const STORAGE_KEY = 'looksmaxxer_save_v2';
+let state = {
+  points: 0,
+  totalPoints: 0,
+  clicks: 0,
+  upgrades: { hammer:0, mirror:0, skincare:0, gym:0, jawline:0, surgery:0 },
+  streakCount: 0,
+  streakMultiplier: 1,
+  lastClickTime: 0
+};
+
+// Laden
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object') {
+      state.points = data.points || 0;
+      state.totalPoints = data.totalPoints || 0;
+      state.clicks = data.clicks || 0;
+      if (data.upgrades) {
+        Object.keys(state.upgrades).forEach(k => {
+          state.upgrades[k] = Math.min(data.upgrades[k] || 0, UPGRADE_DEFS.find(d => d.key === k).max);
+        });
+      }
+      state.streakCount = 0;
+      state.streakMultiplier = 1;
+    }
+  } catch (e) { console.warn('Save laden fehlgeschlagen', e); }
+}
+
+// Speichern (alle 2 Sekunden + bei Aktionen)
+let saveTimer = null;
+function saveGame() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      points: state.points,
+      totalPoints: state.totalPoints,
+      clicks: state.clicks,
+      upgrades: state.upgrades
+    }));
+  } catch (e) { console.warn('Save fehlgeschlagen', e); }
+}
+function scheduleSave() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => { saveTimer = null; saveGame(); }, 1000);
+}
+
+// === BERECHNUNGEN ===
+function getClickPower() {
+  let power = 1 + state.upgrades.hammer * 2 + state.upgrades.surgery * 25;
+  power *= (1 + state.upgrades.jawline * 0.15);
+  power *= state.streakMultiplier;
+  return power;
+}
+function getPPS() {
+  let pps = state.upgrades.mirror * 0.5 + state.upgrades.skincare * 2 + state.upgrades.gym * 8;
+  pps *= (1 + state.upgrades.jawline * 0.15);
+  return pps;
+}
+function getUpgradeCost(def) {
+  return Math.floor(def.baseCost * Math.pow(def.costMult, state.upgrades[def.key]));
+}
+function getAttractiveness() {
+  return Math.floor(Math.sqrt(state.totalPoints) * 10);
+}
+function fmt(n) {
+  if (n < 1000) return Math.floor(n).toString();
+  if (n < 1e6) return (n / 1000).toFixed(1) + 'K';
+  if (n < 1e9) return (n / 1e6).toFixed(1) + 'M';
+  if (n < 1e12) return (n / 1e9).toFixed(1) + 'B';
+  return (n / 1e12).toFixed(1) + 'T';
+}
+
+// === DOM ===
+const pointsEl = document.getElementById('points');
+const attractEl = document.getElementById('attract');
+const ppsEl = document.getElementById('pps');
+const faceSvg = document.getElementById('faceSvg');
+const faceArea = document.getElementById('faceArea');
+const hammerEl = document.getElementById('hammer');
+const upgradesEl = document.getElementById('upgrades');
+const rankNameEl = document.getElementById('rankName');
+const rankSubEl = document.getElementById('rankSub');
+const rankBanner = document.getElementById('rankBanner');
+const toastEl = document.getElementById('toast');
+const streakVal = document.getElementById('streakVal');
+const streakFill = document.getElementById('streakFill');
+
+const browLeft = document.getElementById('browLeft');
+const browRight = document.getElementById('browRight');
+const upperLip = document.getElementById('upperLip');
+const lowerLip = document.getElementById('lowerLip');
+const mouthLine = document.getElementById('mouthLine');
+const stubble = document.getElementById('stubble');
+const eyeBags = document.getElementById('eyeBags');
+const glow = document.getElementById('glow');
+const lidL = document.getElementById('lidL');
+const lidR = document.getElementById('lidR');
+const faceShape = document.getElementById('faceShape');
+const faceShadow = document.getElementById('faceShadow');
+const jawDef = document.getElementById('jawDef');
+
+let lastRankIndex = -1;
+
+function getRankIndex(attr) {
+  let idx = 0;
+  for (let i = 0; i < RANKS.length; i++) if (attr >= RANKS[i].threshold) idx = i;
+  return idx;
+}
+
+function updateRank(attr) {
+  const idx = getRankIndex(attr);
+  const rank = RANKS[idx];
+  rankNameEl.textContent = rank.name;
+  rankNameEl.style.color = rank.color;
+  rankBanner.style.borderColor = rank.color;
+  rankBanner.style.boxShadow = `0 0 16px ${rank.color}55`;
+
+  if (idx < RANKS.length - 1) {
+    const next = RANKS[idx + 1];
+    rankSubEl.textContent = `Nächste Stufe: ${next.name} (${attr}/${next.threshold})`;
+  } else {
+    rankSubEl.textContent = 'Maximale Stufe erreicht – TRUE ADAM! 👑';
+  }
+
+  if (idx > lastRankIndex && lastRankIndex !== -1) {
+    showToast(`⬆️ ${rank.name} erreicht!`);
+  }
+  lastRankIndex = idx;
+  return idx;
+}
+
+function showToast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+
+function updateFace(attr) {
+  const idx = getRankIndex(attr);
+  const rank = RANKS[idx];
+  const t = Math.min(attr / 450, 1);
+
+  const hairSets = {
+    sub3:  ['hairSub3','hairSub3b','hairSub3c'],
+    mid:   ['hairMid'],
+    bob:   ['hairBob','hairBobSide','hairBobSide2'],
+    htn:   ['hairHtn','hairHtnSweep'],
+    chad:  ['hairChad','hairChadSideL','hairChadSideR'],
+    adam:  ['hairAdam','hairAdamL','hairAdamR','hairAdamBack']
+  };
+  const allHair = Object.values(hairSets).flat();
+  allHair.forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('opacity','0'); });
+  let activeHair;
+  if (idx <= 1) activeHair = hairSets.sub3;
+  else if (idx === 2) activeHair = hairSets.mid;
+  else if (idx === 3) activeHair = hairSets.bob;
+  else if (idx === 4) activeHair = hairSets.htn;
+  else if (idx === 5) activeHair = hairSets.chad;
+  else activeHair = hairSets.adam;
+  activeHair.forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('opacity','1'); });
+
+  const browLift = t * 9;
+  const browThick = 4 + t * 2.5;
+  browLeft.setAttribute('d', `M58,${72 - browLift} Q72,${64 - browLift} 88,${70 - browLift}`);
+  browRight.setAttribute('d', `M112,${70 - browLift} Q128,${64 - browLift} 142,${72 - browLift}`);
+  browLeft.setAttribute('stroke-width', browThick);
+  browRight.setAttribute('stroke-width', browThick);
+  const browColor = idx >= 5 ? '#111' : '#3a2418';
+  browLeft.setAttribute('stroke', browColor);
+  browRight.setAttribute('stroke', browColor);
+
+  const lidY = 90 - t * 2.5;
+  lidL.setAttribute('d', `M60,${lidY} Q74,${82 - t * 2} 88,${lidY}`);
+  lidR.setAttribute('d', `M112,${lidY} Q126,${82 - t * 2} 140,${lidY}`);
+
+  eyeBags.setAttribute('opacity', Math.max(0, 0.6 - t * 0.9));
+
+  const lipFull = Math.min(t * 1.2, 1);
+  const upperH = 2 + lipFull * 4;
+  const lowerH = 2 + lipFull * 6;
+  upperLip.setAttribute('d',
+    `M80,155 Q90,${150 - upperH} 100,${148 - upperH} Q110,${150 - upperH} 120,155 Q110,152 100,152 Q90,152 80,155 Z`);
+  lowerLip.setAttribute('d',
+    `M82,156 Q100,${158 + lowerH} 118,156 Q100,${160 + lowerH * 0.5} 82,156 Z`);
+  const smile = Math.min(t * 6, 6);
+  mouthLine.setAttribute('d', `M80,${155 - smile} Q100,158 120,${155 - smile}`);
+
+  stubble.setAttribute('opacity', Math.max(0, 0.45 - t * 0.8));
+
+  const jawWidth = 56 + t * 12;
+  faceShape.setAttribute('d',
+    `M${42 - t * 3},60 C${42 - t * 3},${22 - t * 2} 70,8 100,8 C130,8 ${158 + t * 3},${22 - t * 2} ${158 + t * 3},60
+     C${160 + t * 3},100 ${156 + t * 2},140 ${144 + t * 2},${166 + t * 2}
+     C${134 + t * 2},${186 + t * 2} ${116 + jawWidth * 0.15},${198 + t * 2} 100,${198 + t * 2}
+     C${84 - jawWidth * 0.15},${198 + t * 2} ${66 - t * 2},${186 + t * 2} ${56 - t * 2},${166 + t * 2}
+     C${44 - t * 2},140 ${40 - t * 3},100 ${42 - t * 3},60 Z`);
+  faceShadow.setAttribute('d', faceShape.getAttribute('d'));
+
+  jawDef.setAttribute('opacity', 0.15 + t * 0.45);
+  jawDef.setAttribute('stroke-width', 1.5 + t * 1.8);
+
+  glow.setAttribute('opacity', idx >= 5 ? 0.9 : (idx === 4 ? 0.35 : 0));
+  if (idx >= 5) {
+    faceSvg.style.filter = `drop-shadow(0 0 ${18 + t * 14}px ${rank.color}) drop-shadow(0 12px 24px rgba(0,0,0,0.5))`;
+  } else if (idx === 4) {
+    faceSvg.style.filter = `drop-shadow(0 0 8px rgba(255,215,0,0.35)) drop-shadow(0 12px 24px rgba(0,0,0,0.5))`;
+  } else {
+    faceSvg.style.filter = `drop-shadow(0 12px 24px rgba(0,0,0,0.5))`;
+  }
+
+  const bgMap = [
+    'radial-gradient(circle at 50% 40%, rgba(120,60,60,0.25), rgba(255,255,255,0.02))',
+    'radial-gradient(circle at 50% 40%, rgba(140,80,60,0.22), rgba(255,255,255,0.02))',
+    'radial-gradient(circle at 50% 40%, rgba(150,120,80,0.2), rgba(255,255,255,0.02))',
+    'radial-gradient(circle at 50% 40%, rgba(120,150,100,0.2), rgba(255,255,255,0.02))',
+    'radial-gradient(circle at 50% 40%, rgba(90,160,120,0.25), rgba(255,255,255,0.02))',
+    'radial-gradient(circle at 50% 40%, rgba(80,140,200,0.3), rgba(255,255,255,0.02))',
+    'radial-gradient(circle at 50% 40%, rgba(255,215,0,0.28), rgba(255,255,255,0.03))'
+  ];
+  faceArea.style.background = bgMap[idx];
+}
+
+function updateStreakUI() {
+  streakVal.textContent = 'x' + state.streakMultiplier.toFixed(1);
+  const pct = Math.min((state.streakCount / 20) * 100, 100);
+  streakFill.style.width = pct + '%';
+}
+
+function updateUI() {
+  const attr = getAttractiveness();
+  pointsEl.textContent = fmt(state.points);
+  attractEl.textContent = fmt(attr);
+  ppsEl.textContent = fmt(getPPS());
+  updateRank(attr);
+  updateFace(attr);
+  updateStreakUI();
+  renderUpgrades();
+}
+
+function renderUpgrades() {
+  upgradesEl.innerHTML = '';
+  UPGRADE_DEFS.forEach(def => {
+    const level = state.upgrades[def.key];
+    const cost = getUpgradeCost(def);
+    const maxed = level >= def.max;
+    const affordable = !maxed && state.points >= cost;
+
+    const el = document.createElement('div');
+    el.className = 'upgrade' + (affordable ? ' affordable' : '') + (maxed ? ' locked' : '');
+    el.innerHTML = `
+      <div class="icon">${def.icon}</div>
+      <div class="info">
+        <div class="name">${def.name}</div>
+        <div class="desc">${def.desc}</div>
+        <div class="level">Lv. ${level} / ${def.max}</div>
+      </div>
+      <div class="cost ${maxed ? 'maxed' : ''}">${maxed ? 'MAX' : fmt(cost)}</div>
+    `;
+    if (!maxed) el.addEventListener('click', () => buyUpgrade(def));
+    upgradesEl.appendChild(el);
+  });
+}
+
+function buyUpgrade(def) {
+  const level = state.upgrades[def.key];
+  if (level >= def.max) return;
+  const cost = getUpgradeCost(def);
+  if (state.points < cost) return;
+  state.points -= cost;
+  state.upgrades[def.key]++;
+  saveGame();
+  updateUI();
+  faceSvg.classList.add('hit');
+  setTimeout(() => faceSvg.classList.remove('hit'), 100);
+}
+
+// === STREAK ===
+function registerClick() {
+  const now = performance.now();
+  if (now - state.lastClickTime < 900) {
+    state.streakCount = Math.min(state.streakCount + 1, 20);
+  } else {
+    state.streakCount = 0;
+  }
+  state.lastClickTime = now;
+  state.streakMultiplier = 1 + state.streakCount * 0.1; // max x3.0 bei 20
+  updateStreakUI();
+}
+
+// Streak verfällt, wenn nicht geklickt wird
+setInterval(() => {
+  if (state.streakCount > 0 && performance.now() - state.lastClickTime > 1500) {
+    state.streakCount = Math.max(0, state.streakCount - 1);
+    state.streakMultiplier = 1 + state.streakCount * 0.1;
+    updateStreakUI();
+  }
+}, 200);
+
+function hitFace(clientX, clientY) {
+  registerClick();
+  const gain = getClickPower();
+  state.points += gain;
+  state.totalPoints += gain;
+  state.clicks++;
+  scheduleSave();
+
+  const rect = faceArea.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  hammerEl.style.left = x + 'px';
+  hammerEl.style.top = y + 'px';
+  hammerEl.classList.remove('strike');
+  void hammerEl.offsetWidth;
+  hammerEl.classList.add('strike');
+
+  faceSvg.classList.add('hit');
+  setTimeout(() => faceSvg.classList.remove('hit'), 80);
+
+  const ft = document.createElement('div');
+  ft.className = 'float-text';
+  ft.textContent = '+' + fmt(gain);
+  ft.style.left = x + 'px';
+  ft.style.top = y + 'px';
+  faceArea.appendChild(ft);
+  setTimeout(() => ft.remove(), 800);
+
+  updateUI();
+}
+
+faceArea.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  hitFace(e.clientX, e.clientY);
+});
+
+// === GAME LOOP ===
+let lastTime = performance.now();
+let ppsAccumulator = 0;
+function gameLoop(now) {
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+  const pps = getPPS();
+  if (pps > 0) {
+    const gain = pps * dt;
+    state.points += gain;
+    state.totalPoints += gain;
+    ppsAccumulator += dt;
+    if (ppsAccumulator > 0.25) {
+      ppsAccumulator = 0;
+      updateUI();
+      scheduleSave();
+    }
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Wirklich zurücksetzen? Dein gesamter Fortschritt geht verloren.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    Object.keys(state.upgrades).forEach(k => state.upgrades[k] = 0);
+    state.points = 0; state.totalPoints = 0; state.clicks = 0;
+    state.streakCount = 0; state.streakMultiplier = 1;
+    lastRankIndex = -1;
+    updateUI();
+  }
+});
+
+// Speichern beim Verlassen
+window.addEventListener('beforeunload', saveGame);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveGame();
+});
+
+// INIT
+loadGame();
+updateUI();
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
