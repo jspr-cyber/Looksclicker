@@ -1,0 +1,2 @@
+# Looksclicker
+Looksmaxxing Cookie clicker
